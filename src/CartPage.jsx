@@ -250,7 +250,7 @@ const CartPage = () => {
 
       // Open Razorpay checkout interface
       const options = {
-        key: "rzp_test_RJ8xsI2u6QWBJG", // Replace with your Razorpay Key ID
+        key: "", // Replace with your Razorpay Key ID
         amount: Math.round(parseFloat(subtotal) * 100), // Razorpay expects amount in paise
         currency: "INR",
         name: "SalesSavvy",
