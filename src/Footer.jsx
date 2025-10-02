@@ -1,5 +1,6 @@
 // Footer.jsx
 import React from 'react';
+import { Link } from "react-router-dom";
 import './assets/styles.css';
 
 export function Footer() {
@@ -11,14 +12,14 @@ export function Footer() {
           <p className="footer-tagline">Your one-stop shop for all your needs</p>
         </div>
         <div className="footer-links">
-          <a href="#">About Us</a>
-          <a href="#">Contact</a>
-          <a href="#">Terms of Service</a>
-          <a href="#">Privacy Policy</a>
+          <Link to="/about">About Us</Link>
+          <Link to="/contact">Contact</Link>
+          <Link to="/terms">Terms of Service</Link>
+          <Link to="/privacy">Privacy Policy</Link>
         </div>
       </div>
       <div className="footer-bottom">
-        <p>© 2023 SalesSavvy. All rights reserved.</p>
+        <p>© 2025 Aadil's SalesSavvy. All rights reserved.</p>
       </div>
     </footer>
   );

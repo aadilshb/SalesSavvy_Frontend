@@ -71,15 +71,14 @@ export default function CustomerHomePage() {
       const response = await fetch('http://localhost:9090/api/cart/add', {
         credentials: 'include',
         method: 'POST',
-        body: JSON.stringify({ username, productId }), // Include username and productId in the request
+        body: JSON.stringify({ username, product_id: productId, quantity: 1 }),
         headers: { 'Content-Type': 'application/json' },
-        // Include authToken as a cookie
       });
 
       if (response.ok) {
         fetchCartCount(); // Update cart count
       } else {
-        console.error('Failed to add product to cart');
+        console.error('Failed to add product to cart', await response.text());
       }
     } catch (error) {
       console.error('Error adding product to cart:', error);

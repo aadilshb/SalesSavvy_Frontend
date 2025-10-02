@@ -1,3 +1,4 @@
+/*OrdersPage.jsx*/
 import React, { useState, useEffect } from 'react';
 import { CategoryNavigation } from './CategoryNavigation';
 import { Header } from './Header';

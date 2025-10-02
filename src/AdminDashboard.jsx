@@ -13,56 +13,69 @@ const AdminDashboard = () => {
   const [response, setResponse] = useState(null); // State to store API responses
 
   // Centralized card data
-  const cardData = [
-    {
-      title: "Add Product",
-      description: "Create and manage new product listings with validation",
-      team: "Product Management",
-      modalType: "addProduct",
-    },
-    {
-      title: "Delete Product",
-      description: "Remove products from inventory system",
-      team: "Product Management",
-      modalType: "deleteProduct",
-    },
-    {
-      title: "Modify User",
-      description: "Update user details and manage roles",
-      team: "User Management",
-      modalType: "modifyUser",
-    },
-    {
-      title: "View User Details",
-      description: "Fetch and display details of a specific user",
-      team: "User Management",
-      modalType: "viewUser",
-    },
-    {
-      title: "Monthly Business",
-      description: "View revenue metrics for specific months",
-      team: "Analytics",
-      modalType: "monthlyBusiness",
-    },
-    {
-      title: "Day Business",
-      description: "Track daily revenue and transactions",
-      team: "Analytics",
-      modalType: "dailyBusiness",
-    },
-    {
-      title: "Yearly Business",
-      description: "Analyze annual revenue performance",
-      team: "Analytics",
-      modalType: "yearlyBusiness",
-    },
-    {
-      title: "Overall Business",
-      description: "View total revenue since inception",
-      team: "Analytics",
-      modalType: "overallBusiness",
-    },
-  ];
+  // replace your existing cardData = [ ... ] with the block below
+const cardData = [
+  {
+    title: "Add Product",
+    description: "Create and manage new product listings with validation",
+    team: "Product Management",
+    modalType: "addProduct",
+  },
+  {
+    title: "Delete Product",
+    description: "Remove products from inventory system",
+    team: "Product Management",
+    modalType: "deleteProduct",
+  },
+  {
+    title: "Modify Product",
+    description: "Fetch a product to prefill and update its details",
+    team: "Product Management",
+    modalType: "modifyProduct",
+  },
+  {
+    title: "View Product Details",
+    description: "Fetch and display details of a specific product",
+    team: "Product Management",
+    modalType: "viewProduct",
+},
+  {
+    title: "Modify User",
+    description: "Update user details and manage roles",
+    team: "User Management",
+    modalType: "modifyUser",
+  },
+  {
+    title: "View User Details",
+    description: "Fetch and display details of a specific user",
+    team: "User Management",
+    modalType: "viewUser",
+  },
+  {
+    title: "Monthly Business",
+    description: "View revenue metrics for specific months",
+    team: "Analytics",
+    modalType: "monthlyBusiness",
+  },
+  {
+    title: "Day Business",
+    description: "Track daily revenue and transactions",
+    team: "Analytics",
+    modalType: "dailyBusiness",
+  },
+  {
+    title: "Yearly Business",
+    description: "Analyze annual revenue performance",
+    team: "Analytics",
+    modalType: "yearlyBusiness",
+  },
+  {
+    title: "Overall Business",
+    description: "View total revenue since inception",
+    team: "Analytics",
+    modalType: "overallBusiness",
+  },
+];
 
   const handleLogout = async () => {
     try {
@@ -125,6 +138,103 @@ const AdminDashboard = () => {
       console.error("Error deleting product:", error);
     }
   };
+
+  // Paste this right after handleDeleteProductSubmit (or near other handlers)
+  const handleModifyProductSubmit = async (productData) => {
+    try {
+      // If frontend only provided productId (admin wants to load product to edit)
+      if (!productData?.name) {
+        const productId = Number(productData?.productId);
+        if (!productId) {
+          setResponse({ message: "productId is required to fetch product" });
+          setModalType("response");
+          return;
+        }
+
+        const res = await fetch(`http://localhost:9090/admin/products/get/${encodeURIComponent(productId)}`, {
+          method: "GET",
+          credentials: "include",
+        });
+
+        if (res.ok) {
+          const product = await res.json();
+          // Pass the fetched product to modal so it can prefill fields
+          setModalData(product);
+          setModalType("modifyProduct");
+        } else {
+          const txt = await res.text().catch(() => "");
+          setResponse({ message: `Failed to fetch product: ${txt}` });
+          setModalType("response");
+        }
+        return;
+      }
+
+      // Otherwise, productData contains updated fields (submit update)
+      const payload = {
+        productId: Number(productData.productId),
+        name: String(productData.name),
+        description: String(productData.description ?? ""),
+        price: Number(productData.price || 0),
+        stock: Number(productData.stock || 0),
+        categoryId: productData.categoryId ? Number(productData.categoryId) : null,
+        imageUrl: String(productData.imageUrl ?? ""),
+      };
+
+      const res = await fetch("http://localhost:9090/admin/products/modify", {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        const updated = await res.json();
+        setResponse({ success: true, product: updated });
+        setModalType("modifyProduct");
+        // Optionally keep modal open to show updated result; modal can close itself
+      } else {
+        const txt = await res.text().catch(() => "");
+        setResponse({ success: false, message: `Modify failed: ${txt}` });
+        setModalType("response");
+      }
+    } catch (err) {
+      console.error("Error modifying product:", err);
+      setResponse({ success: false, message: "Error modifying product. See console." });
+      setModalType("response");
+    }
+  };
+
+  const handleViewProductSubmit = async ({ productId }) => {
+  try {
+    if (!productId) {
+      setResponse({ message: "Please enter a valid productId" });
+      setModalType("response");
+      return;
+    }
+
+    const res = await fetch(
+      `http://localhost:9090/admin/products/get/${encodeURIComponent(productId)}`,
+      {
+        method: "GET",
+        credentials: "include",
+      }
+    );
+
+    if (res.ok) {
+      const product = await res.json();
+      setResponse({ product });
+      setModalType("viewProduct");
+    } else {
+      const txt = await res.text().catch(() => "");
+      setResponse({ message: `Failed to fetch product: ${txt}` });
+      setModalType("response");
+    }
+  } catch (err) {
+    console.error("Error fetching product:", err);
+    setResponse({ message: "Error fetching product. See console." });
+    setModalType("response");
+  }
+};
 
   const handleViewUserSubmit = async ({ userId }) => {
     try {
@@ -370,6 +480,7 @@ const AdminDashboard = () => {
       {modalType && (
         <CustomModal
           modalType={modalType}
+          modalData={modalData}
           onClose={() => {
             setModalType(null);
             setResponse(null);
@@ -381,6 +492,9 @@ const AdminDashboard = () => {
                 break;
               case "deleteProduct":
                 handleDeleteProductSubmit(data);
+                break;
+              case "modifyProduct":
+                handleModifyProductSubmit(data);
                 break;
               case "viewUser":
                 handleViewUserSubmit(data);
@@ -399,6 +513,9 @@ const AdminDashboard = () => {
                 break;
               case "overallBusiness":
                 handleOverallBusiness();
+                break;
+              case "viewProduct":
+                handleViewProductSubmit(data);
                 break;
 
               // Add more cases here as needed

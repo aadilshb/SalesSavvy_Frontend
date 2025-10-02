@@ -1,16 +1,38 @@
-:root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+/* index.css */
+:root{
+  /* Purple-first prize palette */
+  --purple-100: #f3e8ff;
+  --purple-300: #caa6ff;
+  --purple-500: #8b5cf6;
+  --purple-600: #7c3aed;
+  --purple-700: #6d28d9;
+  --accent-100: #e9d5ff;
+  --glass-bg: rgba(255,255,255,0.06);
+  --glass-border: rgba(255,255,255,0.12);
+  --neon: rgba(139,92,246,0.35);
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  /* motion prefs */
+  --card-elev: 0 10px 30px rgba(11,8,36,0.18);
+}
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* smooth gradient animation for backgrounds */
+@keyframes gradientPan {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* subtle glass blur helper */
+.glass-blur {
+  backdrop-filter: blur(6px) saturate(120%);
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+}
+
+/* neon text glow helper */
+.neon-glow {
+  text-shadow:
+    0 2px 8px rgba(124,58,237,0.25),
+    0 6px 20px rgba(124,58,237,0.12);
 }
 
 a {

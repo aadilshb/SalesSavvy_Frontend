@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom'; // Import useNavigate hook
 import useravatar from './useravatar.png';
 import './assets/styles.css';
+
 export function ProfileDropdown({ username }) {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate(); // Initialize useNavigate hook
@@ -9,11 +10,12 @@ export function ProfileDropdown({ username }) {
   const toggleDropdown = () => {
     setIsOpen(!isOpen);
   };
+
   const handleLogout = async () => {
     try {
       const response = await fetch('http://localhost:9090/api/auth/logout', {
-        method: 'POST', // Use POST as logout often involves session clearing
-        credentials: 'include', // Include credentials like cookies for authentication
+        method: 'POST',
+        credentials: 'include',
       });
 
       if (response.ok) {
@@ -26,9 +28,11 @@ export function ProfileDropdown({ username }) {
       console.error('Error during logout:', error);
     }
   };
+
   const handleOrdersClick = () => {
     navigate('/orders'); // Navigate to the orders route
   };
+
   return (
     <div className="profile-dropdown">
       <button className="profile-button" onClick={toggleDropdown}>
@@ -36,14 +40,14 @@ export function ProfileDropdown({ username }) {
           src={useravatar}
           alt="User Avatar"
           className="user-avatar"
-          onError={(e) => { e.target.src = 'fallback-logo.png'; }} // Fallback for image error
+          onError={(e) => { e.target.src = 'fallback-logo.png'; }}
         />
-        <span className="username">{username || 'Guest'}</span> {/* Display username */}
+        <span className="username" style={{color:"black"}}>{username || 'Guest'}</span>
       </button>
       {isOpen && (
         <div className="dropdown-menu">
-          <a href="#">Profile</a>
-          <a onClick={handleOrdersClick}>Orders</a> {/* Handle Orders Click */}
+          {/* Removed the unused Profile button */}
+          <a onClick={handleOrdersClick}>Orders</a>
           <button className="profile-button" onClick={handleLogout}>
             Logout
           </button>
